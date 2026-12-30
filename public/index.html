@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Meu Controle</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside><div class="sidebar">
+    <div class="brand"><span class="brand-mark" data-icon="logo"></span><strong>Meu Controle</strong></div>
+    <nav aria-label="Navegação principal">
+      <button class="nav-item active" data-icon="overview" data-view="overview">Visão geral</button>
+      <button class="nav-item" data-icon="transactions" data-view="transactions">Movimentações</button>
+      <button class="nav-item" data-icon="payables" data-view="payables">A pagar</button>
+      <button class="nav-item" data-icon="receivables" data-view="receivables">A receber</button>
+    </nav>
+  </div></aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" id="todayLabel"></p>
+        <h1 id="viewTitle">Visão geral</h1>
+      </div>
+      <div class="actions">
+        <button id="periodButton" data-icon="calendar"><span></span>⌄</button>
+        <button class="primary" id="openMovementButton" data-icon="plus" aria-label="Nova movimentação"><span>Nova movimentação</span></button>
+      </div>
+    </header>
+
+    <section class="view active" id="overviewView">
+      <article class="balance">
+        <div>Saldo acumulado <button id="privacy" aria-label="Ocultar valores" data-icon="eye"></button></div>
+        <strong id="balanceTotal">—</strong>
+        <small id="asOf"></small>
+      </article>
+      <div class="summary-grid">
+        <article class="metric"><i data-icon="income"></i><div>Receitas<strong id="incomeTotal">—</strong></div></article>
+        <article class="metric"><i data-icon="expense"></i><div>Despesas<strong id="expenseTotal">—</strong></div></article>
+        <article class="metric"><i data-icon="result"></i><div>Resultado<span class="detail"> do período</span><strong id="resultTotal">—</strong></div></article>
+      </div>
+      <h2>Contas pendentes</h2>
+      <div class="dashboard-columns">
+        <article class="panel"><button data-go="payables"><i data-icon="payables"></i>A pagar<strong id="payablePending">—</strong>›</button><div id="overviewPayables"></div></article>
+        <article class="panel"><button data-go="receivables"><i data-icon="receivables"></i>A receber<strong id="receivablePending">—</strong>›</button><div id="overviewReceivables"></div></article>
+      </div>
+      <h2>Últimas movimentações<button data-go="transactions">Ver todas ›</button></h2>
+      <article class="panel" id="recent"></article>
+    </section>
+
+    <section class="view" id="transactionsView">
+      <div class="toolbar"><select id="transactionTypeFilter"><option value="">Todos os tipos</option><option value="income">Receitas</option><option value="expense">Despesas</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th></th></tr></thead><tbody id="transactionsTable"></tbody></table></div>
+    </section>
+
+    <section class="view" id="payablesView">
+      <div class="toolbar"><select id="payableStatusFilter"><option value="pending">Pendentes</option><option value="paid">Pagas</option><option value="cancelled">Canceladas</option><option value="">Todas</option></select><button class="primary" id="openPayableButton">Nova conta</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Vencimento</th><th>Descrição</th><th>Destinatário</th><th>Valor</th><th>Situação</th><th></th></tr></thead><tbody id="payablesTable"></tbody></table></div>
+    </section>
+
+    <section class="view" id="receivablesView">
+      <div class="toolbar"><select id="receivableStatusFilter"><option value="pending">Pendentes</option><option value="received">Recebidas</option><option value="cancelled">Canceladas</option><option value="">Todas</option></select><button class="primary" id="openReceivableButton">Nova conta</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Vencimento</th><th>Descrição</th><th>Pessoa</th><th>Valor</th><th>Situação</th><th></th></tr></thead><tbody id="receivablesTable"></tbody></table></div>
+    </section>
+  </main>
+
+  <dialog id="periodDialog">
+    <form id="periodForm">
+      <div class="dialog-heading"><h2>Período</h2><button type="button" data-close="periodDialog" aria-label="Fechar">×</button></div>
+      <div class="form-grid"><label>De<input type="date" id="periodStart" required></label>
+      <label>Até<input type="date" id="periodEnd" required></label></div>
+      <div class="form-actions"><button class="secondary" type="button" id="resetPeriod">Este mês</button><button class="primary">Aplicar período</button></div>
+    </form>
+  </dialog>
+  <dialog id="personDialog">
+    <form id="personForm">
+      <div class="dialog-heading"><h2>Nova pessoa</h2><button type="button" data-close="personDialog" aria-label="Fechar">×</button></div>
+      <label>Nome<input name="name" required maxlength="120"></label>
+      <button class="primary">Cadastrar pessoa</button>
+    </form>
+  </dialog>
+  <dialog id="movementDialog">
+    <form id="movementForm" method="dialog">
+      <div class="dialog-heading"><h2>Nova movimentação</h2><button type="button" class="icon-button" data-close="movementDialog" aria-label="Fechar">×</button></div>
+      <label>Tipo<select name="type" required><option value="income">Receita</option><option value="expense">Despesa</option></select></label>
+      <label>Descrição<input name="description" required maxlength="160"></label>
+      <div class="form-grid"><label>Valor<input name="amount" inputmode="decimal" placeholder="0,00" required></label><label>Data<input type="date" name="effective_date" required></label></div>
+      <label>Categoria<select name="category_id"><option value="">Sem categoria</option></select></label>
+      <div class="form-actions"><button type="button" class="secondary" data-close="movementDialog">Cancelar</button><button class="primary">Salvar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="payableDialog">
+    <form id="payableForm" method="dialog">
+      <div class="dialog-heading"><h2>Conta a pagar</h2><button type="button" class="icon-button" data-close="payableDialog" aria-label="Fechar">×</button></div>
+      <label>Descrição<input name="description" required maxlength="160"></label>
+      <div class="form-grid"><label>Valor<input name="amount" inputmode="decimal" placeholder="0,00" required></label><label>Vencimento<input type="date" name="due_date" required></label></div>
+      <label>Destinatário<select name="person_id"><option value="">Não informado</option></select></label>
+      <button type="button" class="secondary add-person">+ Nova pessoa</button>
+      <label>Categoria<select name="category_id"><option value="">Sem categoria</option></select></label>
+      <div class="form-actions"><button type="button" class="secondary" data-close="payableDialog">Cancelar</button><button class="primary">Salvar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="receivableDialog">
+    <form id="receivableForm" method="dialog">
+      <div class="dialog-heading"><h2>Conta a receber</h2><button type="button" class="icon-button" data-close="receivableDialog" aria-label="Fechar">×</button></div>
+      <label>Descrição<input name="description" required maxlength="160"></label>
+      <div class="form-grid"><label>Valor<input name="amount" inputmode="decimal" placeholder="0,00" required></label><label>Vencimento<input type="date" name="due_date"></label></div>
+      <label>Pessoa<select name="person_id" required><option value="">Selecione</option></select></label>
+      <button type="button" class="secondary add-person">+ Nova pessoa</button>
+      <label>Categoria<select name="category_id"><option value="">Sem categoria</option></select></label>
+      <div class="form-actions"><button type="button" class="secondary" data-close="receivableDialog">Cancelar</button><button class="primary">Salvar</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
